@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes bateaux — Espace propriétaire · SailingLoc</title>
+  <meta name="description" content="Gérez vos annonces de bateaux, suivez vos réservations, vos revenus et vos performances depuis votre espace propriétaire SailingLoc.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    /* ── Fond de l'espace propriétaire ──────────── */
+    body { background: var(--bg); }
+
+    /* ── Navbar : état propriétaire connecté ────── */
+    .nav-owner { display: flex; align-items: center; gap: 10px; }
+    .nav-icon-btn {
+      position: relative; width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-2); font-size: 1.05rem; transition: var(--transition);
+      background: var(--white); border: 1px solid var(--border);
+    }
+    .nav-icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+    .nav-icon-btn .dot {
+      position: absolute; top: 8px; right: 9px; width: 8px; height: 8px;
+      border-radius: 50%; background: var(--red); border: 2px solid var(--white);
+    }
+    .nav-user { display: flex; align-items: center; gap: 9px; padding: 4px 6px 4px 4px; border-radius: 30px; transition: var(--transition); }
+    .nav-user:hover { background: var(--bg); }
+    .nav-user img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+    .nav-user span { font-size: .875rem; font-weight: 600; color: var(--text); }
+    .nav-user i { font-size: .7rem; color: var(--text-3); }
+
+    /* ── Breadcrumb ─────────────────────────────── */
+    .breadcrumb { padding: 20px 0 4px; display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-2); flex-wrap: wrap; }
+    .breadcrumb a:hover { color: var(--primary); text-decoration: underline; }
+    .breadcrumb-sep { color: var(--text-3); font-size: .7rem; }
+    .breadcrumb .current { color: var(--text); font-weight: 600; }
+
+    /* ── En-tête propriétaire ───────────────────── */
+    .owner-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 24px; flex-wrap: wrap; padding: 20px 0 32px;
+    }
+    .owner-id { display: flex; align-items: center; gap: 18px; }
+    .owner-avatar-lg {
+      width: 74px; height: 74px; border-radius: 50%; object-fit: cover;
+      border: 3px solid var(--white); box-shadow: var(--shadow-md);
+    }
+    .owner-hello { font-size: 1.5rem; font-weight: 800; color: var(--text); line-height: 1.2; margin-bottom: 6px; }
+    .owner-hello .wave { font-weight: 400; }
+    .owner-sub { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .875rem; color: var(--text-2); }
+    .superhost-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, #FFF7E6, #FFE9C2);
+      color: #B45309; border: 1px solid #FCD34D;
+      padding: 4px 11px; border-radius: 20px;
+      font-size: .75rem; font-weight: 700;
+    }
+    .owner-sub .dot-sep { color: var(--border); }
+    .owner-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* ── KPIs ───────────────────────────────────── */
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 44px; }
+    .kpi-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: 20px;
+      box-shadow: var(--shadow-sm); transition: var(--transition);
+    }
+    .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .kpi-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-lg);
+      background: var(--primary-light); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    }
+    .kpi-icon.green { background: #E7F8F1; color: var(--green); }
+    .kpi-icon.amber { background: #FEF6E7; color: #F59E0B; }
+    .kpi-icon.star  { background: #FEF6E7; color: var(--star); }
+    .kpi-trend { font-size: .75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 20px; }
+    .kpi-trend.up   { color: var(--green); background: #E7F8F1; }
+    .kpi-trend.down { color: var(--red); background: #FDECEC; }
+    .kpi-trend.flat { color: var(--text-2); background: var(--bg); }
+    .kpi-value { font-size: 1.75rem; font-weight: 800; color: var(--text); line-height: 1; margin-bottom: 6px; }
+    .kpi-value small { font-size: .95rem; font-weight: 600; color: var(--text-3); }
+    .kpi-label { font-size: .8125rem; color: var(--text-2); }
+
+    /* ── Barre d'outils (filtres + tri) ─────────── */
+    .listings-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .status-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .status-tab {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 24px; font-size: .8125rem;
+      font-weight: 600; color: var(--text-2); background: var(--white);
+      border: 1.5px solid var(--border); cursor: pointer; transition: var(--transition);
+    }
+    .status-tab:hover { border-color: var(--text); color: var(--text); }
+    .status-tab.active { background: var(--primary); border-color: var(--primary); color: var(--white); }
+    .status-tab .count {
+      font-size: .7rem; font-weight: 700; background: var(--bg); color: var(--text-2);
+      padding: 1px 7px; border-radius: 10px;
+    }
+    .status-tab.active .count { background: rgba(255,255,255,.25); color: var(--white); }
+    .toolbar-right { display: flex; align-items: center; gap: 10px; }
+    .sort-select {
+      padding: 9px 14px; border: 1.5px solid var(--border); border-radius: var(--radius);
+      font-size: .8125rem; font-weight: 600; color: var(--text);
+      background: var(--white); cursor: pointer; outline: none;
+    }
+
+    /* ── Liste "Mes bateaux" ────────────────────── */
+    .listings { display: flex; flex-direction: column; gap: 18px; }
+    .mb-card {
+      display: grid; grid-template-columns: 260px 1fr; gap: 0;
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); overflow: hidden;
+      box-shadow: var(--shadow-sm); transition: var(--transition);
+    }
+    .mb-card:hover { box-shadow: var(--shadow-md); }
+    .mb-media { position: relative; overflow: hidden; }
+    .mb-media img { width: 100%; height: 100%; object-fit: cover; min-height: 220px; transition: transform .45s ease; }
+    .mb-card:hover .mb-media img { transform: scale(1.05); }
+    .mb-status {
+      position: absolute; top: 12px; left: 12px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 20px;
+      font-size: .75rem; font-weight: 700; color: var(--white);
+      backdrop-filter: blur(4px);
+    }
+    .mb-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .mb-status.online  { background: rgba(16,185,129,.92); }
+    .mb-status.paused  { background: rgba(245,158,11,.92); }
+    .mb-status.pending { background: rgba(24,102,242,.92); }
+    .mb-status.draft   { background: rgba(100,112,131,.92); }
+    .mb-media-photos {
+      position: absolute; bottom: 12px; left: 12px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,0,0,.55); color: var(--white);
+      padding: 4px 10px; border-radius: 20px; font-size: .75rem; font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    .mb-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .mb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .mb-type {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--primary); background: var(--primary-light);
+      padding: 4px 10px; border-radius: 20px; margin-bottom: 8px;
+    }
+    .mb-title { font-size: 1.1875rem; font-weight: 800; color: var(--text); line-height: 1.25; }
+    .mb-loc { font-size: .8125rem; color: var(--text-2); display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+    .mb-loc i { color: var(--primary); }
+    .mb-price { text-align: right; flex-shrink: 0; }
+    .mb-price strong { font-size: 1.25rem; font-weight: 800; color: var(--text); }
+    .mb-price span { display: block; font-size: .75rem; color: var(--text-2); }
+    .mb-price.draft strong { color: var(--text-3); font-size: 1rem; font-weight: 700; }
+
+    .mb-specs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mb-spec {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: .75rem; font-weight: 600; color: var(--text-2);
+      background: var(--bg); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 20px;
+    }
+    .mb-spec i { color: var(--text-3); font-size: .75rem; }
+
+    .mb-stats { display: flex; gap: 26px; padding: 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .mb-stat { display: flex; flex-direction: column; gap: 2px; }
+    .mb-stat-val { font-size: 1rem; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 5px; }
+    .mb-stat-val i { font-size: .8rem; }
+    .mb-stat-val .star-i { color: var(--star); }
+    .mb-stat-lbl { font-size: .7rem; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+
+    .mb-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .mb-actions .spacer { flex: 1; }
+    .btn-icon-ghost {
+      width: 38px; height: 38px; border-radius: var(--radius);
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1.5px solid var(--border); background: var(--white);
+      color: var(--text-2); font-size: .95rem; transition: var(--transition);
+    }
+    .btn-icon-ghost:hover { border-color: var(--primary); color: var(--primary); }
+
+    .mb-card.is-draft { border-style: dashed; }
+
+    /* ── Alerte / conseil ───────────────────────── */
+    .owner-tip {
+      display: flex; align-items: center; gap: 16px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-3) 100%);
+      border-radius: var(--radius-xl); padding: 22px 26px; color: var(--white);
+      margin-top: 40px; flex-wrap: wrap;
+    }
+    .owner-tip-icon { width: 48px; height: 48px; border-radius: 50%; background: rgba(24,102,242,.25); color: #93B4FF; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+    .owner-tip-text { flex: 1; min-width: 220px; }
+    .owner-tip-text strong { display: block; color: var(--white); font-size: 1rem; margin-bottom: 3px; }
+    .owner-tip-text p { font-size: .875rem; color: rgba(255,255,255,.7); line-height: 1.6; }
+
+    /* ── Réservations à venir ───────────────────── */
+    .bookings-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .bookings-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+    .bookings-head h3 { font-size: 1.125rem; }
+    .bookings-table { width: 100%; border-collapse: collapse; }
+    .bookings-table thead th {
+      text-align: left; font-size: .7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .05em; color: var(--text-2); padding: 14px 24px; background: var(--bg);
+    }
+    .bookings-table tbody td { padding: 16px 24px; border-bottom: 1px solid var(--border); font-size: .875rem; color: var(--text); vertical-align: middle; }
+    .bookings-table tbody tr:last-child td { border-bottom: none; }
+    .bookings-table tbody tr:hover { background: var(--bg); }
+    .bk-guest { display: flex; align-items: center; gap: 10px; }
+    .bk-guest img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .bk-guest strong { font-size: .875rem; font-weight: 600; }
+    .bk-guest small { display: block; font-size: .75rem; color: var(--text-3); }
+    .bk-boat { color: var(--text-2); }
+    .bk-amount { font-weight: 800; }
+    .bk-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 20px; font-size: .75rem; font-weight: 700;
+    }
+    .bk-status.confirmed { color: var(--green); background: #E7F8F1; }
+    .bk-status.pending   { color: #B45309; background: #FEF6E7; }
+    .bk-status.upcoming  { color: var(--primary); background: var(--primary-light); }
+
+    /* ── Responsive ─────────────────────────────── */
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 1024px) {
+      .mb-card { grid-template-columns: 220px 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-user span, .nav-user i { display: none; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .mb-card { grid-template-columns: 1fr; }
+      .mb-media img { min-height: 200px; }
+      .mb-head { flex-direction: column; }
+      .mb-price { text-align: left; }
+      .bookings-table thead { display: none; }
+      .bookings-table, .bookings-table tbody, .bookings-table tr, .bookings-table td { display: block; width: 100%; }
+      .bookings-table tbody tr { padding: 12px 0; border-bottom: 1px solid var(--border); }
+      .bookings-table tbody td { padding: 6px 24px; border: none; }
+    }
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .owner-head-actions { width: 100%; }
+      .owner-head-actions .btn { flex: 1; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================================================
+     NAVBAR — espace propriétaire connecté
+================================================ -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="../../index.html" class="navbar-logo">
+      <i class="fa-solid fa-anchor"></i>
+      SailingLoc
+    </a>
+    <nav class="navbar-nav">
+      <a href="../../categorie.html">Bateaux</a>
+      <a href="../../categorie.html">Destinations</a>
+      <a href="../../index.html#comment-ca-marche">Comment ça marche</a>
+      <a href="bateaux" class="active">Propriétaires</a>
+    </nav>
+    <div class="navbar-actions">
+      <div class="nav-owner">
+        <a href="#" class="nav-icon-btn" aria-label="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span class="dot"></span>
+        </a>
+        <a href="#" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Ajouter un bateau</a>
+        <a href="#" class="nav-user">
+          <img src="https://i.pravatar.cc/96?u=marc-owner" alt="Marc D.">
+          <span>Marc D.</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </a>
+      </div>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile nav drawer -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="../../index.html">Accueil</a>
+  <a href="../../categorie.html">Bateaux</a>
+  <a href="bateaux" class="active">Espace propriétaire</a>
+  <a href="../../contact.html">Contact</a>
+  <a href="#" class="btn btn-primary mobile-cta"><i class="fa-solid fa-plus"></i> Ajouter un bateau</a>
+</div>
+
+<main>
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+      <a href="../../index.html"><i class="fa-solid fa-house"></i> Accueil</a>
+      <span class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></span>
+      <a href="#">Espace propriétaire</a>
+      <span class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></span>
+      <span class="current">Mes bateaux</span>
+    </nav>
+
+    <!-- ================================================
+         EN-TÊTE PROPRIÉTAIRE
+    ================================================ -->
+    <header class="owner-head fade-in">
+      <div class="owner-id">
+        <img src="https://i.pravatar.cc/160?u=marc-owner" alt="Marc D." class="owner-avatar-lg">
+        <div>
+          <div class="owner-hello">Bonjour, Marc <span class="wave">👋</span></div>
+          <div class="owner-sub">
+            <span class="superhost-badge"><i class="fa-solid fa-award"></i> Superhôte</span>
+            <span class="dot-sep">•</span>
+            <span><i class="fa-solid fa-location-dot"></i> Marseille, PACA</span>
+            <span class="dot-sep">•</span>
+            <span>Membre depuis 2021</span>
+          </div>
+        </div>
+      </div>
+      <div class="owner-head-actions">
+        <a href="#" class="btn btn-outline"><i class="fa-regular fa-user"></i> Voir mon profil public</a>
+        <a href="#" class="btn btn-primary btn-lg"><i class="fa-solid fa-plus"></i> Ajouter un bateau</a>
+      </div>
+    </header>
+
+    <!-- ================================================
+         KPIs
+    ================================================ -->
+    <section class="kpi-grid">
+      <div class="kpi-card fade-in">
+        <div class="kpi-top">
+          <div class="kpi-icon green"><i class="fa-solid fa-euro-sign"></i></div>
+          <span class="kpi-trend up"><i class="fa-solid fa-arrow-up"></i> 12 %</span>
+        </div>
+        <div class="kpi-value">14 280 <small>€</small></div>
+        <div class="kpi-label">Revenus (30 derniers jours)</div>
+      </div>
+      <div class="kpi-card fade-in">
+        <div class="kpi-top">
+          <div class="kpi-icon"><i class="fa-solid fa-sailboat"></i></div>
+          <span class="kpi-trend flat">Actifs</span>
+        </div>
+        <div class="kpi-value">3 <small>/ 4</small></div>
+        <div class="kpi-label">Bateaux en ligne</div>
+      </div>
+      <div class="kpi-card fade-in">
+        <div class="kpi-top">
+          <div class="kpi-icon"><i class="fa-regular fa-calendar-check"></i></div>
+          <span class="kpi-trend up"><i class="fa-solid fa-arrow-up"></i> 3</span>
+        </div>
+        <div class="kpi-value">5</div>
+        <div class="kpi-label">Réservations à venir</div>
+      </div>
+      <div class="kpi-card fade-in">
+        <div class="kpi-top">
+          <div class="kpi-icon star"><i class="fa-solid fa-star"></i></div>
+          <span class="kpi-trend flat">142 avis</span>
+        </div>
+        <div class="kpi-value">4,8 <small>/ 5</small></div>
+        <div class="kpi-label">Note moyenne</div>
+      </div>
+      <div class="kpi-card fade-in">
+        <div class="kpi-top">
+          <div class="kpi-icon amber"><i class="fa-solid fa-gauge-high"></i></div>
+          <span class="kpi-trend down"><i class="fa-solid fa-arrow-down"></i> 4 %</span>
+        </div>
+        <div class="kpi-value">78 <small>%</small></div>
+        <div class="kpi-label">Taux d'occupation</div>
+      </div>
+    </section>
+
+    <!-- ================================================
+         MES BATEAUX
+    ================================================ -->
+    <div class="section-hd" style="margin-bottom: 20px;">
+      <h2 class="section-title">Mes bateaux</h2>
+    </div>
+
+    <!-- Barre d'outils -->
+    <div class="listings-toolbar">
+      <div class="status-tabs" id="statusTabs">
+        <button class="status-tab active" data-status="all">Tous <span class="count">4</span></button>
+        <button class="status-tab" data-status="online">En ligne <span class="count">2</span></button>
+        <button class="status-tab" data-status="paused">En pause <span class="count">1</span></button>
+        <button class="status-tab" data-status="draft">Brouillon <span class="count">1</span></button>
+      </div>
+      <div class="toolbar-right">
+        <select class="sort-select">
+          <option>Trier : Plus récents</option>
+          <option>Revenus (décroissant)</option>
+          <option>Mieux notés</option>
+          <option>Plus de réservations</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="listings" id="listings">
+
+      <!-- ── Bateau 1 : en ligne ─────────────────── -->
+      <article class="mb-card fade-in" data-status="online">
+        <div class="mb-media">
+          <img src="https://picsum.photos/seed/sun-odyssey/600/450" alt="Sun Odyssey 440 — Bercy">
+          <span class="mb-status online">En ligne</span>
+          <span class="mb-media-photos"><i class="fa-regular fa-images"></i> 12 photos</span>
+        </div>
+        <div class="mb-body">
+          <div class="mb-head">
+            <div>
+              <span class="mb-type"><i class="fa-solid fa-sailboat"></i> Voilier</span>
+              <h3 class="mb-title">Sun Odyssey 440 — Bercy</h3>
+              <div class="mb-loc"><i class="fa-solid fa-location-dot"></i> Marseille, Vieux-Port · Bouches-du-Rhône</div>
+            </div>
+            <div class="mb-price"><strong>890 €</strong><span>/ jour</span></div>
+          </div>
+          <div class="mb-specs">
+            <span class="mb-spec"><i class="fa-solid fa-ruler-horizontal"></i> 13,5 m</span>
+            <span class="mb-spec"><i class="fa-solid fa-users"></i> 8 pers.</span>
+            <span class="mb-spec"><i class="fa-solid fa-bed"></i> 5 cabines</span>
+            <span class="mb-spec"><i class="fa-regular fa-calendar"></i> 2023</span>
+          </div>
+          <div class="mb-stats">
+            <div class="mb-stat">
+              <span class="mb-stat-val"><i class="fa-solid fa-star star-i"></i> 4,9</span>
+              <span class="mb-stat-lbl">47 avis</span>
+            </div>
+            <div class="mb-stat">
+              <span class="mb-stat-val">18</span>
+              <span class="mb-stat-lbl">Réservations</span>
+            </div>
+            <div class="mb-stat">
+              <span class="mb-stat-val">1 240</span>
+              <span class="mb-stat-lbl">Vues (30 j)</span>
+            </div>
+            <div class="mb-stat">
+              <span class="mb-stat-val">8 010 €</span>
+              <span class="mb-stat-lbl">Revenus (30 j)</span>
+            </div>
+          </div>
+          <div class="mb-actions">
+            <a href="../../produit.html" class="btn btn-outline btn-sm"><i class="fa-regular fa-eye"></i> Voir l'annonce</a>
+            <a href="#" class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen"></i> Modifier</a>
+            <a href="#" class="btn btn-ghost btn-sm"><i class="fa-regular fa-calendar-days"></i> Calendrier</a>
+            <span class="spacer"></span>
+            <button class="btn-icon-ghost" aria-label="Plus d'options"><i class="fa-solid fa-ellipsis"></i></button>
+          </div>
+        </div>
+      </article>
+
+      <!-- ── Bateau 2 : en ligne ─────────────────── -->
+      <article class="mb-card fade-in" data-status="online">
+        <div class="mb-media">
+          <img src="https://picsum.photos/seed/catamaran6/600/450" alt="Leopard 45 Catamaran">
+          <span class="mb-status online">En ligne</span>
+          <span class="mb-media-photos"><i class="fa-regular fa-images"></i> 18 photos</span>
+        </div>
+        <div class="mb-body">
+          <div class="mb-head">
+            <div>
+              <span class="mb-type"><i class="fa-solid fa-ship"></i> Catamaran</span>
+              <h3 class="mb-title">Leopard 45 Catamaran</h3>
+              <div class="mb-loc"><i class="fa-solid fa-location-dot"></i> Cannes, Vieux-Port · Alpes-Maritimes</div>
+            </div>
+            <div class="mb-price"><strong>1 650 €</strong><span>/ jour</span></div>
+          </div>
+          <div class="mb-specs">
+            <span class="mb-spec"><i class="fa-solid fa-ruler-horizontal"></i> 13,7 m</span>
+            <span class="mb-spec"><i class="fa-solid fa-users"></i> 10 pers.</span>
+            <span class="mb-spec"><i class="fa-solid fa-bed"></i> 4 cabines</span>
+            <span class="mb-spec"><i class="fa-regular fa-calendar"></i> 2022</span>
+          </div>
+          <div class="mb-stats">
+            <div class="mb-stat">
+              <span class="mb-stat-val"><i class="fa-solid fa-star star-i"></i> 4,8</span>
+              <span class="mb-stat-lbl">51 avis</span>
+            </div>
+            <div class="mb-stat">
+              <span class="mb-stat-val">23</span>
+              <span class="mb-stat-lbl">Réservations</span>
+            </div>
+            <div class="mb-stat">
+              <span class="mb-stat-val">2 090</span>
+              <span class="mb-stat-lbl">Vues (30 j)</span>
+            </div>
+            <div class="mb-stat">
+              <span class="mb-stat-val">6 270 €</span>
+              <span class="mb-stat-lbl">Revenus (30 j)</span>
+            </div>
+          </div>
+          <div class="mb-actions">
+            <a href="../../produit.html" class="btn btn-outline btn-sm"><i class="fa-regular fa-eye"></i> Voir l'annonce</a>
+            <a href="#" class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen"></i> Modifier</a>
+            <a href="#" class="btn btn-ghost btn-sm"><i class="fa-regular fa-calendar-days"></i> Calendrier</a>
+            <span class="spacer"></span>
+            <button class="btn-icon-ghost" aria-label="Plus d'options"><i class="fa-solid fa-ellipsis"></i></button>
+          </div>
+        </div>
+      </article>
+
+      <!-- ── Bateau 3 : en pause ─────────────────── -->
+      <article class="mb-card fade-in" data-status="paused">
+        <div class="mb-media">
+          <img src="https://picsum.photos/seed/boat-sail5/600/450" alt="Dufour 430">
+          <span class="mb-status paused">En pause</span>
+          <span class="mb-media-photos"><i class="fa-regular fa-images"></i> 9 photos</span>
+        </div>
+        <div class="mb-body">
+          <div class="mb-head">
+            <div>
+              <span class="mb-type"><i class="fa-solid fa-sailboat"></i> Voilier</span>
+              <h3 class="mb-title">Dufour 430</h3>
+              <div class="mb-loc"><i class="fa-solid fa-location-dot"></i> Cassis, Port Miou · Bouches-du-Rhône</div>
+            </div>
+            <div class="mb-price"><strong>480 €</strong><span>/ jour</span></div>
+          </div>
+          <div class="mb-specs">
+            <span class="mb-spec"><i class="fa-solid fa-ruler-horizontal"></i> 13,1 m</span>
+            <span class="mb-spec"><i class="fa-solid fa-users"></i> 6 pers.</span>
+            <span class="mb-spec"><i class="fa-solid fa-bed"></i> 3 cabines</span>
+            <span class="mb-spec"><i class="fa-regular fa-calendar"></i> 2020</span>
+          </div>
+          <div class="mb-stats">
+            <div class="mb-stat">
+              <span class="mb-stat-val"><i class="fa-solid fa-star star-i"></i> 4,3</span>
+              <span class="mb-stat-lbl">12 avis</span>
+            </div>
+            <div class="mb-stat">
+              <span class="mb-stat-val">7</span>
+              <span class="mb-stat-lbl">Réservations</span>
+            </div>
+            <div class="mb-stat">
+              <span class="mb-stat-val">310</span>
+              <span class="mb-stat-lbl">Vues (30 j)</span>
+            </div>
+            <div class="mb-stat">
+              <span class="mb-stat-val">0 €</span>
+              <span class="mb-stat-lbl">Revenus (30 j)</span>
+            </div>
+          </div>
+          <div class="mb-actions">
+            <a href="../../produit.html" class="btn btn-outline btn-sm"><i class="fa-regular fa-eye"></i> Voir l'annonce</a>
+            <a href="#" class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen"></i> Modifier</a>
+            <a href="#" class="btn btn-primary btn-sm"><i class="fa-solid fa-play"></i> Réactiver</a>
+            <span class="spacer"></span>
+            <button class="btn-icon-ghost" aria-label="Plus d'options"><i class="fa-solid fa-ellipsis"></i></button>
+          </div>
+        </div>
+      </article>
+
+      <!-- ── Bateau 4 : brouillon ────────────────── -->
+      <article class="mb-card is-draft fade-in" data-status="draft">
+        <div class="mb-media">
+          <img src="https://picsum.photos/seed/zodiac-rib/600/450" alt="Zodiac Medline 7.5" style="filter: grayscale(.25);">
+          <span class="mb-status draft">Brouillon</span>
+        </div>
+        <div class="mb-body">
+          <div class="mb-head">
+            <div>
+              <span class="mb-type"><i class="fa-solid fa-water"></i> Semi-rigide</span>
+              <h3 class="mb-title">Zodiac Medline 7.5</h3>
+              <div class="mb-loc"><i class="fa-solid fa-location-dot"></i> La Ciotat · Bouches-du-Rhône</div>
+            </div>
+            <div class="mb-price draft"><strong>Prix à définir</strong></div>
+          </div>
+          <div class="mb-specs">
+            <span class="mb-spec"><i class="fa-solid fa-ruler-horizontal"></i> 7,5 m</span>
+            <span class="mb-spec"><i class="fa-solid fa-users"></i> 10 pers.</span>
+            <span class="mb-spec"><i class="fa-solid fa-gauge-high"></i> 40 nœuds</span>
+            <span class="mb-spec"><i class="fa-regular fa-calendar"></i> 2024</span>
+          </div>
+          <div class="mb-stats" style="border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border);">
+            <div class="mb-stat" style="flex: 1;">
+              <span class="mb-stat-val" style="color: var(--text-2); font-weight: 600; font-size: .875rem;">
+                <i class="fa-solid fa-circle-info" style="color: var(--text-3);"></i>
+                Annonce incomplète — 3 informations manquantes avant publication
+              </span>
+              <span class="mb-stat-lbl">Photos · Tarifs · Disponibilités</span>
+            </div>
+          </div>
+          <div class="mb-actions">
+            <a href="#" class="btn btn-primary btn-sm"><i class="fa-solid fa-pen-to-square"></i> Compléter l'annonce</a>
+            <span class="spacer"></span>
+            <button class="btn-icon-ghost" aria-label="Supprimer le brouillon"><i class="fa-regular fa-trash-can"></i></button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Conseil propriétaire -->
+    <div class="owner-tip fade-in">
+      <div class="owner-tip-icon"><i class="fa-solid fa-lightbulb"></i></div>
+      <div class="owner-tip-text">
+        <strong>Boostez la visibilité de vos annonces</strong>
+        <p>Les annonces avec 10 photos ou plus reçoivent en moyenne 2× plus de réservations. Complétez votre brouillon « Zodiac Medline 7.5 » pour le mettre en ligne.</p>
+      </div>
+      <a href="#" class="btn btn-primary"><i class="fa-solid fa-arrow-right"></i> Optimiser</a>
+    </div>
+
+    <!-- ================================================
+         RÉSERVATIONS À VENIR
+    ================================================ -->
+    <section class="section-py" style="padding: 56px 0 80px;">
+      <div class="bookings-card fade-in">
+        <div class="bookings-head">
+          <h3>Prochaines réservations</h3>
+          <a href="#" class="section-link">Tout voir <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="bookings-table">
+            <thead>
+              <tr>
+                <th>Locataire</th>
+                <th>Bateau</th>
+                <th>Dates</th>
+                <th>Montant</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="bk-guest">
+                    <img src="https://i.pravatar.cc/72?u=sophie" alt="Sophie L.">
+                    <div><strong>Sophie L.</strong><small>4 passagers</small></div>
+                  </div>
+                </td>
+                <td class="bk-boat">Sun Odyssey 440 — Bercy</td>
+                <td>10 – 17 juil. 2026</td>
+                <td class="bk-amount">6 660 €</td>
+                <td><span class="bk-status confirmed"><i class="fa-solid fa-circle-check"></i> Confirmée</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="bk-guest">
+                    <img src="https://i.pravatar.cc/72?u=thomas" alt="Thomas B.">
+                    <div><strong>Thomas B.</strong><small>8 passagers</small></div>
+                  </div>
+                </td>
+                <td class="bk-boat">Leopard 45 Catamaran</td>
+                <td>22 – 29 juil. 2026</td>
+                <td class="bk-amount">12 320 €</td>
+                <td><span class="bk-status pending"><i class="fa-regular fa-clock"></i> En attente</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="bk-guest">
+                    <img src="https://i.pravatar.cc/72?u=clara" alt="Clara M.">
+                    <div><strong>Clara M.</strong><small>6 passagers</small></div>
+                  </div>
+                </td>
+                <td class="bk-boat">Sun Odyssey 440 — Bercy</td>
+                <td>2 – 6 août 2026</td>
+                <td class="bk-amount">3 990 €</td>
+                <td><span class="bk-status upcoming"><i class="fa-regular fa-calendar"></i> À venir</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="bk-guest">
+                    <img src="https://i.pravatar.cc/72?u=antoine" alt="Antoine R.">
+                    <div><strong>Antoine R.</strong><small>10 passagers</small></div>
+                  </div>
+                </td>
+                <td class="bk-boat">Leopard 45 Catamaran</td>
+                <td>14 – 21 août 2026</td>
+                <td class="bk-amount">12 320 €</td>
+                <td><span class="bk-status upcoming"><i class="fa-regular fa-calendar"></i> À venir</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ================================================
+     FOOTER
+================================================ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo"><i class="fa-solid fa-anchor"></i> SailingLoc</div>
+        <p>La plateforme de référence pour la location de bateaux entre particuliers en France et en Europe.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Annonces</h5>
+        <ul>
+          <li><a href="../../categorie.html">Trouver un bateau</a></li>
+          <li><a href="../../categorie.html">Destinations</a></li>
+          <li><a href="../../categorie.html">Sans permis</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Propriétaires</h5>
+        <ul>
+          <li><a href="#">Mettre en location</a></li>
+          <li><a href="#">Assurance propriétaire</a></li>
+          <li><a href="bateaux">Mes bateaux</a></li>
+          <li><a href="#">Espace propriétaire</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Informations</h5>
+        <ul>
+          <li><a href="../../contact.html">Contact</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Politique RGPD</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Abonnement</h5>
+        <ul>
+          <li><a href="#">Application mobile</a></li>
+          <li><a href="#">Newsletter</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 SailingLoc.com — Tous droits réservés</span>
+      <div class="footer-bottom-links">
+        <a href="#">CGU</a>
+        <a href="#">Cookies</a>
+        <a href="#">Mentions légales</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="../../js/main.js"></script>
+<script>
+  // ── Filtrage des bateaux par statut ──────────
+  const tabs = document.querySelectorAll('#statusTabs .status-tab');
+  const cards = document.querySelectorAll('#listings .mb-card');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const status = tab.dataset.status;
+      cards.forEach(card => {
+        const show = status === 'all' || card.dataset.status === status;
+        card.style.display = show ? '' : 'none';
+      });
+    });
+  });
+</script>
+</body>
+</html>
